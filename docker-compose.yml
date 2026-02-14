@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: curiobot-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: curiobot
+    ports:
+      - "5434:5432"
+    volumes:
+      - curiobot_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  curiobot_data:
