@@ -20,7 +20,9 @@ async def start_chat(req: StartChatRequest, db: AsyncSession = Depends(get_db)):
         return error_response(f"Invalid provider. Choose from: {', '.join(VALID_PROVIDERS)}")
 
     try:
-        chat, welcome_message = await chat_service.create_chat(db, session, req.provider, req.topic)
+        chat, welcome_message = await chat_service.create_chat(
+            db, session, req.provider, req.topic, req.initial_message
+        )
         await db.commit()
     except ValueError as e:
         return error_response(str(e))

@@ -11,6 +11,7 @@ class StartChatRequest(BaseModel):
     session_id: str
     provider: Literal["chatgpt", "gemini"]
     topic: str
+    initial_message: str | None = None
 
 
 class SendMessageRequest(BaseModel):

@@ -15,7 +15,9 @@ async def count_session_chats(db: AsyncSession, session_id: str) -> int:
     return result.scalar()
 
 
-async def create_chat(db: AsyncSession, session: Session, provider: str, topic: str) -> tuple[Chat, str]:
+async def create_chat(
+    db: AsyncSession, session: Session, provider: str, topic: str, initial_message: str | None = None
+) -> tuple[Chat, str]:
     chat_count = await count_session_chats(db, session.id)
     if chat_count >= CHATS_PER_SESSION:
         raise ValueError(f"Chat limit reached. Maximum {CHATS_PER_SESSION} chats per session.")
@@ -27,15 +29,18 @@ async def create_chat(db: AsyncSession, session: Session, provider: str, topic: 
     system_msg = {"role": "system", "content": system_content, "timestamp": now}
 
     llm = get_llm_provider(provider)
-    welcome_prompt = [
+    
+    user_content = initial_message if initial_message else f"Hi! I want to learn about {topic}. Can you help me?"
+    
+    first_turn = [
         system_msg,
-        {"role": "user", "content": f"Hi! I want to learn about {topic}. Can you help me?", "timestamp": now},
+        {"role": "user", "content": user_content, "timestamp": now},
     ]
-    welcome_response = await llm.generate_response(welcome_prompt)
+    welcome_response = await llm.generate_response(first_turn)
 
     messages = [
         system_msg,
-        {"role": "user", "content": f"Hi! I want to learn about {topic}. Can you help me?", "timestamp": now},
+        {"role": "user", "content": user_content, "timestamp": now},
         {"role": "assistant", "content": welcome_response, "timestamp": datetime.now(timezone.utc).isoformat()},
     ]
 
